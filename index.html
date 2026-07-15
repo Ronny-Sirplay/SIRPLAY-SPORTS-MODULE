@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sirplay Sportsbook Module — Provider Overview</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0a0d10;
+    --surface:#12161b;
+    --surface-2:#181e25;
+    --surface-3:#1f262e;
+    --border:#242c35;
+    --text:#edf1f4;
+    --text-muted:#8b98a6;
+    --text-dim:#5c6773;
+    --green:#17d97a;
+    --green-dim:#0f9a58;
+    --gold:#f5b942;
+    --red:#ff5c5c;
+    --radius:10px;
+    --display:'Space Grotesk',sans-serif;
+    --body:'Inter',sans-serif;
+    --mono:'IBM Plex Mono',monospace;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:var(--body);
+    line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+  }
+  ::selection{ background:var(--green); color:#04140c; }
+
+  a{ color:inherit; }
+  img{ max-width:100%; display:block; }
+
+  .wrap{ max-width:1180px; margin:0 auto; padding:0 32px; }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation-duration:0.001ms !important; transition-duration:0.001ms !important; }
+  }
+
+  /* ---------- Top bar: mimics the sportsbook's own navbar, repurposed ---------- */
+  .topbar{
+    position:sticky; top:0; z-index:50;
+    background:rgba(10,13,16,0.86);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--border);
+  }
+  .topbar-inner{
+    max-width:1180px; margin:0 auto; padding:0 32px;
+    height:60px; display:flex; align-items:center; justify-content:space-between; gap:24px;
+  }
+  .brand{ display:flex; align-items:center; gap:10px; font-family:var(--display); font-weight:700; font-size:17px; letter-spacing:0.2px; white-space:nowrap;}
+  .brand .dot{ width:9px; height:9px; border-radius:50%; background:var(--green); box-shadow:0 0 10px var(--green);}
+  .topnav{ display:flex; gap:2px; overflow-x:auto; scrollbar-width:none; }
+  .topnav::-webkit-scrollbar{ display:none; }
+  .topnav a{
+    font-size:13px; font-weight:600; color:var(--text-muted); text-decoration:none;
+    padding:8px 13px; border-radius:7px; white-space:nowrap; transition:color .15s, background .15s;
+  }
+  .topnav a:hover{ color:var(--text); background:var(--surface-2); }
+  .topbar-cta{
+    font-family:var(--mono); font-size:12px; font-weight:500; color:var(--bg); background:var(--green);
+    padding:8px 16px; border-radius:7px; white-space:nowrap; text-decoration:none;
+  }
+
+  /* ---------- Hero ---------- */
+  .hero{ padding:88px 0 64px; position:relative; overflow:hidden; }
+  .hero::before{
+    content:''; position:absolute; top:-200px; right:-160px; width:560px; height:560px;
+    background:radial-gradient(circle, rgba(23,217,122,0.14), transparent 65%);
+    pointer-events:none;
+  }
+  .eyebrow{
+    font-family:var(--mono); font-size:12px; color:var(--green); letter-spacing:1.5px; text-transform:uppercase;
+    display:flex; align-items:center; gap:10px; margin-bottom:22px;
+  }
+  .eyebrow::before{ content:''; width:26px; height:1px; background:var(--green); }
+  h1{
+    font-family:var(--display); font-weight:700; font-size:clamp(34px,5vw,58px); line-height:1.06;
+    letter-spacing:-1px; max-width:820px; margin-bottom:22px;
+  }
+  h1 em{ font-style:normal; color:var(--green); }
+  .lede{ font-size:18px; color:var(--text-muted); max-width:600px; margin-bottom:36px; }
+  .hero-meta{ display:flex; gap:36px; flex-wrap:wrap; margin-top:44px; padding-top:28px; border-top:1px solid var(--border); }
+  .hero-meta div{ font-family:var(--mono); }
+  .hero-meta .num{ font-size:26px; font-weight:600; color:var(--text); }
+  .hero-meta .lbl{ font-size:12px; color:var(--text-dim); margin-top:4px; }
+
+  /* ---------- Section scaffolding ---------- */
+  section{ padding:84px 0; border-top:1px solid var(--border); }
+  .section-head{ margin-bottom:44px; max-width:680px; }
+  .section-tag{ font-family:var(--mono); font-size:12px; color:var(--gold); text-transform:uppercase; letter-spacing:1.5px; margin-bottom:14px; }
+  h2{ font-family:var(--display); font-size:clamp(26px,3.4vw,36px); font-weight:600; letter-spacing:-0.5px; margin-bottom:14px; }
+  .section-sub{ color:var(--text-muted); font-size:16px; }
+
+  /* ---------- Interactive demo (signature element) ---------- */
+  .demo{
+    display:grid; grid-template-columns:1.35fr 1fr; gap:0;
+    border:1px solid var(--border); border-radius:var(--radius); overflow:hidden;
+    background:var(--surface);
+  }
+  .demo-board{ padding:22px; border-right:1px solid var(--border); }
+  .demo-slip{ padding:22px; background:var(--surface-2); display:flex; flex-direction:column; }
+  .demo-labelrow{ display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; }
+  .demo-league{ font-size:12px; color:var(--text-muted); font-weight:600; }
+  .live-tag{
+    font-family:var(--mono); font-size:10px; font-weight:600; color:#fff; background:var(--red);
+    padding:2px 7px; border-radius:4px; letter-spacing:0.5px;
+  }
+  .match-row{
+    display:grid; grid-template-columns:1fr auto; gap:10px; align-items:center;
+    padding:14px 0; border-bottom:1px solid var(--border);
+  }
+  .match-row:last-of-type{ border-bottom:none; }
+  .teams{ display:flex; flex-direction:column; gap:5px; font-size:14px; font-weight:600; }
+  .teams span.min{ font-family:var(--mono); font-weight:400; font-size:11px; color:var(--text-dim); }
+  .odds-group{ display:flex; gap:6px; }
+  .odd-btn{
+    font-family:var(--mono); font-size:13px; font-weight:600; color:var(--text);
+    background:var(--surface-3); border:1px solid var(--border); border-radius:6px;
+    padding:8px 12px; min-width:56px; text-align:center; cursor:pointer;
+    transition:background .12s, border-color .12s, transform .08s;
+  }
+  .odd-btn .k{ display:block; font-family:var(--body); font-size:9px; color:var(--text-dim); font-weight:600; margin-bottom:2px; }
+  .odd-btn:hover{ border-color:var(--green); }
+  .odd-btn.active{ background:rgba(23,217,122,0.14); border-color:var(--green); color:var(--green); }
+  .odd-btn.active .k{ color:var(--green); }
+  .odd-btn:active{ transform:scale(0.96); }
+
+  .slip-title{ font-family:var(--display); font-weight:600; font-size:15px; margin-bottom:16px; display:flex; justify-content:space-between; align-items:center;}
+  .slip-count{ font-family:var(--mono); font-size:11px; background:var(--surface-3); padding:2px 8px; border-radius:20px; color:var(--text-muted); }
+  .slip-empty{ flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; color:var(--text-dim); text-align:center; padding:20px 0; }
+  .slip-empty svg{ opacity:0.35; }
+  .slip-empty small{ font-size:12px; }
+  .slip-items{ display:flex; flex-direction:column; gap:8px; margin-bottom:16px; }
+  .slip-item{
+    background:var(--surface-3); border:1px solid var(--border); border-radius:7px; padding:10px 12px;
+    font-size:12.5px; display:flex; justify-content:space-between; align-items:center; animation:pop .18s ease;
+  }
+  @keyframes pop{ from{ opacity:0; transform:translateY(4px); } to{ opacity:1; transform:translateY(0); } }
+  .slip-item b{ font-family:var(--mono); color:var(--green); }
+  .slip-foot{ margin-top:auto; padding-top:16px; border-top:1px solid var(--border); }
+  .slip-row{ display:flex; justify-content:space-between; font-size:13px; color:var(--text-muted); margin-bottom:6px; }
+  .slip-row.total{ color:var(--text); font-weight:600; font-size:15px; margin-top:8px; }
+  .slip-row.total b{ font-family:var(--mono); color:var(--gold); font-size:18px; }
+  .slip-cta{
+    margin-top:14px; width:100%; padding:12px; border-radius:7px; border:none;
+    background:var(--green); color:#04140c; font-weight:700; font-size:13px; font-family:var(--body);
+    cursor:pointer;
+  }
+  .demo-hint{ font-size:11.5px; color:var(--text-dim); margin-top:14px; text-align:center; }
+
+  /* ---------- Bet builder combo cards ---------- */
+  .combo-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:16px; }
+  .combo-card{
+    background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:18px;
+    transition:border-color .15s;
+  }
+  .combo-card:hover{ border-color:var(--gold); }
+  .combo-head{ display:flex; align-items:center; gap:8px; margin-bottom:14px; }
+  .combo-badge{
+    font-family:var(--mono); font-size:10px; font-weight:700; color:#04140c; background:var(--gold);
+    padding:2px 7px; border-radius:4px;
+  }
+  .combo-fix{ font-size:11px; color:var(--text-dim); }
+  .combo-legs{ display:flex; flex-direction:column; gap:8px; margin-bottom:16px; }
+  .combo-leg{ display:flex; gap:8px; font-size:12.5px; color:var(--text-muted); align-items:flex-start; }
+  .combo-leg .tick{ color:var(--green); flex-shrink:0; }
+  .combo-leg b{ color:var(--text); font-weight:600; }
+  .combo-total{
+    display:flex; justify-content:space-between; align-items:center; padding-top:14px; border-top:1px dashed var(--border);
+  }
+  .combo-total span{ font-size:12px; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.5px; }
+  .combo-total b{ font-family:var(--mono); font-size:22px; color:var(--gold); }
+
+  /* ---------- Feature grid ---------- */
+  .feat-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:1px; background:var(--border); border:1px solid var(--border); border-radius:var(--radius); overflow:hidden; }
+  .feat-card{ background:var(--surface); padding:26px; }
+  .feat-num{ font-family:var(--mono); font-size:12px; color:var(--green); margin-bottom:14px; }
+  .feat-card h3{ font-family:var(--display); font-size:17px; font-weight:600; margin-bottom:8px; }
+  .feat-card p{ font-size:14px; color:var(--text-muted); }
+
+  /* ---------- Brand strip (multi-skin, one engine) ---------- */
+  .engine-note{
+    display:flex; align-items:center; gap:14px; background:var(--surface); border:1px solid var(--border);
+    border-radius:var(--radius); padding:20px 22px; margin-bottom:28px;
+  }
+  .engine-note .pulse{ width:10px; height:10px; border-radius:50%; background:var(--green); flex-shrink:0; animation:pulse 2s infinite; }
+  @keyframes pulse{ 0%,100%{ box-shadow:0 0 0 0 rgba(23,217,122,0.5);} 50%{ box-shadow:0 0 0 8px rgba(23,217,122,0);} }
+  .engine-note p{ font-size:14px; color:var(--text-muted); }
+  .engine-note b{ color:var(--text); }
+
+  .brand-row{ display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }
+  .brand-card{ background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:22px; }
+  .brand-logo{ font-family:var(--display); font-weight:700; font-size:19px; margin-bottom:14px; letter-spacing:-0.3px;}
+  .brand-card.rex .brand-logo{ color:#2ee88a; }
+  .brand-card.petruzz .brand-logo{ color:#2ee88a; }
+  .brand-card.jolly .brand-logo{ color:#c98cff; }
+  .swatch-row{ display:flex; gap:6px; margin-bottom:14px; }
+  .swatch{ width:22px; height:22px; border-radius:5px; border:1px solid var(--border); }
+  .brand-card ul{ list-style:none; display:flex; flex-direction:column; gap:6px; }
+  .brand-card li{ font-size:12.5px; color:var(--text-muted); display:flex; gap:7px; }
+  .brand-card li::before{ content:'—'; color:var(--text-dim); }
+
+  /* ---------- Sports tag cloud ---------- */
+  .sport-tags{ display:flex; flex-wrap:wrap; gap:8px; }
+  .sport-tag{
+    font-family:var(--mono); font-size:12.5px; color:var(--text-muted); background:var(--surface);
+    border:1px solid var(--border); padding:8px 14px; border-radius:20px;
+  }
+
+  /* ---------- Gallery ---------- */
+  .gallery{ display:grid; grid-template-columns:repeat(2,1fr); gap:18px; }
+  .gallery figure{ border:1px solid var(--border); border-radius:var(--radius); overflow:hidden; background:var(--surface); }
+  .gallery img{ width:100%; height:210px; object-fit:cover; object-position:top; display:block; border-bottom:1px solid var(--border); }
+  .gallery figcaption{ padding:13px 16px; font-size:12.5px; color:var(--text-muted); }
+  .gallery figcaption b{ color:var(--text); display:block; font-size:13px; margin-bottom:3px; }
+  .gallery .wide{ grid-column:span 2; }
+  .gallery .wide img{ height:320px; }
+
+  /* ---------- Pending / backend section ---------- */
+  .pending-box{
+    border:1px dashed var(--border); border-radius:var(--radius); padding:26px 28px; background:var(--surface);
+    position:relative;
+  }
+  .pending-flag{
+    position:absolute; top:-11px; left:24px; background:var(--bg); padding:0 10px;
+    font-family:var(--mono); font-size:11px; color:var(--gold); letter-spacing:0.5px; text-transform:uppercase;
+  }
+  .pending-list{ display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px; margin-top:6px; }
+  .pending-item{ font-size:13.5px; color:var(--text-muted); display:flex; gap:9px; align-items:flex-start; }
+  .pending-item .q{ font-family:var(--mono); color:var(--text-dim); flex-shrink:0; }
+
+  /* ---------- Closing ---------- */
+  .closing{ text-align:center; padding:96px 0; }
+  .closing h2{ max-width:640px; margin:0 auto 16px; }
+  .closing p{ color:var(--text-muted); max-width:480px; margin:0 auto 34px; }
+  .cta-row{ display:flex; gap:14px; justify-content:center; flex-wrap:wrap; }
+  .btn{ font-family:var(--body); font-weight:600; font-size:14px; padding:13px 26px; border-radius:8px; text-decoration:none; }
+  .btn-primary{ background:var(--green); color:#04140c; }
+  .btn-ghost{ border:1px solid var(--border); color:var(--text); }
+
+  footer{ border-top:1px solid var(--border); padding:28px 0; }
+  .foot-row{ display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; font-size:12px; color:var(--text-dim); }
+
+  @media (max-width:860px){
+    .demo{ grid-template-columns:1fr; }
+    .demo-board{ border-right:none; border-bottom:1px solid var(--border); }
+    .brand-row{ grid-template-columns:1fr; }
+    .gallery{ grid-template-columns:1fr; }
+    .gallery .wide{ grid-column:span 1; }
+    .hero-meta{ gap:22px; }
+    .topnav a:nth-child(n+5){ display:none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-inner">
+    <div class="brand"><span class="dot"></span>SIRPLAY&nbsp;· SPORTS MODULE</div>
+    <nav class="topnav">
+      <a href="#overview">Overview</a>
+      <a href="#demo">Live Demo</a>
+      <a href="#betbuilder">Bet Builder</a>
+      <a href="#design">Design &amp; UX</a>
+      <a href="#brands">Multi-Brand</a>
+      <a href="#coverage">Coverage</a>
+      <a href="#deployments">Deployments</a>
+      <a href="#backend">Backend</a>
+    </nav>
+    <a class="topbar-cta" href="#closing">Talk to us</a>
+  </div>
+</div>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow">Prepared for lsport &amp; Zenith · Provider Briefing</div>
+    <h1>A sportsbook module built to be <em>offered</em>, not just embedded.</h1>
+    <p class="lede">One iframe, one integration — the same live-odds engine running across every Sirplay-powered brand today. This briefing walks through what you'd be offering your operators: the Bet Builder, the interface, and how one deployment scales into many skins.</p>
+    <div class="hero-meta">
+      <div><div class="num">1</div><div class="lbl">Odds engine, multi-skin</div></div>
+      <div><div class="num">15+</div><div class="lbl">Sports covered</div></div>
+      <div><div class="num">3</div><div class="lbl">Live brand deployments shown</div></div>
+      <div><div class="num">&lt;1s</div><div class="lbl">iframe integration path</div></div>
+    </div>
+  </div>
+</header>
+
+<section id="overview">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="section-tag">01 · Overview</div>
+      <h2>What operators get from a single embed</h2>
+      <p class="section-sub">The sports module ships as a self-contained iframe (<code style="font-family:var(--mono); color:var(--green);">/console.html</code>) that drops into any operator site. Everything below — odds, bet builder, live tracking, bet slip — is already inside it.</p>
+    </div>
+    <div class="feat-grid">
+      <div class="feat-card">
+        <div class="feat-num">/ 01</div>
+        <h3>Pre-match &amp; live, one tree</h3>
+        <p>Full pre-match coverage plus a live-betting mode fed by the same tournament tree — no separate integration for live odds.</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-num">/ 02</div>
+        <h3>Configurable at the URL level</h3>
+        <p>Language, theme, skin, and CSS are all query parameters — operators get their own look without a custom build.</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-num">/ 03</div>
+        <h3>Booking codes built in</h3>
+        <p>Bet slips can be saved as a shareable code and reloaded by any user — useful for tipster content and social sharing.</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-num">/ 04</div>
+        <h3>Cross-sell surfaces</h3>
+        <p>Combo proposals and "who will win" prediction widgets sit next to the bet slip, increasing engagement without leaving the page.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="demo">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="section-tag">02 · Try it</div>
+      <h2>This is the interface your users would see</h2>
+      <p class="section-sub">A simplified, interactive recreation of the live board and bet slip. Click any odd to see it land in the slip — this is the exact interaction model shipped in the real module.</p>
+    </div>
+
+    <div class="demo">
+      <div class="demo-board">
+        <div class="demo-labelrow">
+          <div class="demo-league">UEFA Champions League</div>
+          <span class="live-tag">LIVE</span>
+        </div>
+
+        <div class="match-row">
+          <div class="teams">Fenerbahçe <span class="min">vs Górnik Zabrze · 62'</span></div>
+          <div class="odds-group">
+            <div class="odd-btn" data-match="Fenerbahçe vs Górnik Zabrze" data-sel="1" data-odd="1.26"><span class="k">1</span>1.26</div>
+            <div class="odd-btn" data-match="Fenerbahçe vs Górnik Zabrze" data-sel="X" data-odd="5.15"><span class="k">X</span>5.15</div>
+            <div class="odd-btn" data-match="Fenerbahçe vs Górnik Zabrze" data-sel="2" data-odd="11.75"><span class="k">2</span>11.75</div>
+          </div>
+        </div>
+
+        <div class="match-row">
+          <div class="teams">São Paulo FC <span class="min">vs Athletico Paranaense · pre-match</span></div>
+          <div class="odds-group">
+            <div class="odd-btn" data-match="São Paulo FC vs Athletico Paranaense" data-sel="1" data-odd="1.98"><span class="k">1</span>1.98</div>
+            <div class="odd-btn" data-match="São Paulo FC vs Athletico Paranaense" data-sel="X" data-odd="3.25"><span class="k">X</span>3.25</div>
+            <div class="odd-btn" data-match="São Paulo FC vs Athletico Paranaense" data-sel="2" data-odd="3.92"><span class="k">2</span>3.92</div>
+          </div>
+        </div>
+
+        <div class="match-row">
+          <div class="teams">Arsenal <span class="min">vs Coventry City · pre-match</span></div>
+          <div class="odds-group">
+            <div class="odd-btn" data-match="Arsenal vs Coventry City" data-sel="1" data-odd="1.17"><span class="k">1</span>1.17</div>
+            <div class="odd-btn" data-match="Arsenal vs Coventry City" data-sel="X" data-odd="7.54"><span class="k">X</span>7.54</div>
+            <div class="odd-btn" data-match="Arsenal vs Coventry City" data-sel="2" data-odd="16.07"><span class="k">2</span>16.07</div>
+          </div>
+        </div>
+
+        <div class="match-row">
+          <div class="teams">England <span class="min">vs Argentina · 2026 World Cup</span></div>
+          <div class="odds-group">
+            <div class="odd-btn" data-match="England vs Argentina" data-sel="1" data-odd="2.80"><span class="k">1</span>2.80</div>
+            <div class="odd-btn" data-match="England vs Argentina" data-sel="X" data-odd="3.03"><span class="k">X</span>3.03</div>
+            <div class="odd-btn" data-match="England vs Argentina" data-sel="2" data-odd="3.20"><span class="k">2</span>3.20</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="demo-slip">
+        <div class="slip-title">Bet Slip <span class="slip-count" id="slipCount">0 selections</span></div>
+        <div id="slipEmpty" class="slip-empty">
+          <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M9 12l2 2 4-4M7 4h10a2 2 0 012 2v14l-3-2-3 2-3-2-3 2V6a2 2 0 012-2z"/></svg>
+          <div>No odds selected</div>
+          <small>Click an odd on the left to get started</small>
+        </div>
+        <div id="slipItems" class="slip-items"></div>
+        <div id="slipFoot" class="slip-foot" style="display:none;">
+          <div class="slip-row"><span>Stake</span><span>$10.00</span></div>
+          <div class="slip-row total"><span>Potential return</span><b id="slipTotal">$0.00</b></div>
+          <button class="slip-cta">Place bet (demo)</button>
+        </div>
+      </div>
+    </div>
+    <div class="demo-hint">Recreated interaction model — mirrors the real module's odds board + slip pattern shown in the deployments below.</div>
+  </div>
+</section>
+
+<section id="betbuilder">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="section-tag">03 · Headline feature</div>
+      <h2>Bet Builder: pre-packaged, multi-market combos</h2>
+      <p class="section-sub">Rather than leaving users to assemble multis manually, the module surfaces ready-made combinations across markets — double chance, corners, handicaps, goal props — each with a single calculated price. Reproduced below from a live deployment.</p>
+    </div>
+    <div class="combo-grid">
+      <div class="combo-card">
+        <div class="combo-head"><span class="combo-badge">BB</span><span class="combo-fix">2026 FIFA World Cup · England v Argentina</span></div>
+        <div class="combo-legs">
+          <div class="combo-leg"><span class="tick">✓</span><span><b>X2</b> Double Chance</span></div>
+          <div class="combo-leg"><span class="tick">✓</span><span><b>Under</b> 1st period 0.5</span></div>
+          <div class="combo-leg"><span class="tick">✓</span><span><b>Under</b> Corners — away team 4.5</span></div>
+        </div>
+        <div class="combo-total"><span>Combo odds</span><b>2.33</b></div>
+      </div>
+      <div class="combo-card">
+        <div class="combo-head"><span class="combo-badge">BB</span><span class="combo-fix">2026 FIFA World Cup · England v Argentina</span></div>
+        <div class="combo-legs">
+          <div class="combo-leg"><span class="tick">✓</span><span><b>Over</b> Total corners 8.5</span></div>
+          <div class="combo-leg"><span class="tick">✓</span><span><b>Under</b> Corners — away team 3.5</span></div>
+          <div class="combo-leg"><span class="tick">✓</span><span><b>Yes</b> Will a red card be shown?</span></div>
+        </div>
+        <div class="combo-total"><span>Combo odds</span><b>38.97</b></div>
+      </div>
+      <div class="combo-card">
+        <div class="combo-head"><span class="combo-badge">BB</span><span class="combo-fix">2026 FIFA World Cup · England v Argentina</span></div>
+        <div class="combo-legs">
+          <div class="combo-leg"><span class="tick">✓</span><span><b>Argentina</b> 1X2</span></div>
+          <div class="combo-leg"><span class="tick">✓</span><span><b>Under</b> Corners 2nd period 1.5</span></div>
+          <div class="combo-leg"><span class="tick">✓</span><span><b>Yes</b> Goal scored in both halves?</span></div>
+        </div>
+        <div class="combo-total"><span>Combo odds</span><b>13.74</b></div>
+      </div>
+      <div class="combo-card">
+        <div class="combo-head"><span class="combo-badge">BB</span><span class="combo-fix">2026 FIFA World Cup · England v Argentina</span></div>
+        <div class="combo-legs">
+          <div class="combo-leg"><span class="tick">✓</span><span><b>Over</b> Total corners 8.5</span></div>
+          <div class="combo-leg"><span class="tick">✓</span><span><b>Argentina</b> European handicap 0:1</span></div>
+        </div>
+        <div class="combo-total"><span>Combo odds</span><b>8.03</b></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="design">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="section-tag">04 · Design &amp; UX</div>
+      <h2>Built for a bettor who doesn't want to think about the interface</h2>
+      <p class="section-sub">The same layout logic holds across every brand deployment — this is what makes it re-skinnable without re-engineering.</p>
+    </div>
+    <div class="feat-grid">
+      <div class="feat-card">
+        <div class="feat-num">/ 01</div>
+        <h3>Dark-first, odds-legible</h3>
+        <p>High-contrast numerals on a dark surface — designed for the odds themselves to be the loudest thing on screen.</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-num">/ 02</div>
+        <h3>Three-click bet placement</h3>
+        <p>Sport → match → odd → slip. No intermediate pages, no reload — the slip is always visible alongside the board.</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-num">/ 03</div>
+        <h3>Same grammar, live or pre-match</h3>
+        <p>Live events reuse the identical row and odds-button pattern as pre-match — no re-learning when a market goes live.</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-num">/ 04</div>
+        <h3>Booking codes &amp; combos surfaced early</h3>
+        <p>High-engagement features (combos, booking codes, predictions) sit on the home screen, not buried in menus.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="brands">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="section-tag">05 · One engine, many brands</div>
+      <h2>What re-skinning actually looks like in production</h2>
+      <p class="section-sub">Three live deployments, three identities, one odds feed. This is the core pitch for a provider: integrate once, offer to every operator brand you support.</p>
+    </div>
+
+    <div class="engine-note">
+      <span class="pulse"></span>
+      <p><b>Same fixtures, same odds, same engine</b> — Fenerbahçe v Górnik Zabrze priced identically across brands below, confirming a shared backend regardless of skin.</p>
+    </div>
+
+    <div class="brand-row">
+      <div class="brand-card rex">
+        <div class="brand-logo">REXGAMES</div>
+        <div class="swatch-row"><span class="swatch" style="background:#0d2016;"></span><span class="swatch" style="background:#17d97a;"></span><span class="swatch" style="background:#0a0d10;"></span></div>
+        <ul>
+          <li>Full product nav: Betting, Casino, Live Casino, E-Sports, Virtuals, Poker</li>
+          <li>Bet Builder combo rail on the home screen</li>
+          <li>Casino cross-sell banners inside the sportsbook</li>
+        </ul>
+      </div>
+      <div class="brand-card petruzz">
+        <div class="brand-logo">PETRUZZ</div>
+        <div class="swatch-row"><span class="swatch" style="background:#0d2016;"></span><span class="swatch" style="background:#17d97a;"></span><span class="swatch" style="background:#0a0d10;"></span></div>
+        <ul>
+          <li>Reduced top nav: Betting, Casino, Live Casino only</li>
+          <li>"Most Played" tab alongside "Next Events"</li>
+          <li>Prediction widget on match outcome ("Who will win?")</li>
+        </ul>
+      </div>
+      <div class="brand-card jolly">
+        <div class="brand-logo">JOLLYBET</div>
+        <div class="swatch-row"><span class="swatch" style="background:#2a1533;"></span><span class="swatch" style="background:#c98cff;"></span><span class="swatch" style="background:#0a0d10;"></span></div>
+        <ul>
+          <li>Distinct purple identity, own iconography</li>
+          <li>EN / ES language selector built in</li>
+          <li>Editorial banner rail (tournaments, top competitions)</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="coverage">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="section-tag">06 · Coverage</div>
+      <h2>Sports available out of the box</h2>
+      <p class="section-sub">The tag set below is drawn from the icon bar shown across the three deployments — coverage varies slightly by brand configuration, not by engine capability.</p>
+    </div>
+    <div class="sport-tags">
+      <span class="sport-tag">Football</span><span class="sport-tag">Tennis</span><span class="sport-tag">Basketball</span>
+      <span class="sport-tag">Cricket</span><span class="sport-tag">American Football</span><span class="sport-tag">Baseball</span>
+      <span class="sport-tag">Ice Hockey</span><span class="sport-tag">Boxing</span><span class="sport-tag">Rugby Union</span>
+      <span class="sport-tag">Rugby League</span><span class="sport-tag">Golf</span><span class="sport-tag">Darts</span>
+      <span class="sport-tag">Table Tennis</span><span class="sport-tag">Australian Rules</span><span class="sport-tag">Handball</span>
+      <span class="sport-tag">Volleyball</span><span class="sport-tag">Futsal</span><span class="sport-tag">Lacrosse</span>
+      <span class="sport-tag">Padel</span><span class="sport-tag">E-Sports</span>
+    </div>
+  </div>
+</section>
+
+<section id="deployments">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="section-tag">07 · Real deployments</div>
+      <h2>Captured directly from live demo environments</h2>
+      <p class="section-sub">Unedited screenshots — included as evidence alongside the interactive recreation above.</p>
+    </div>
+    <div class="gallery">
+      <figure class="wide">
+        <img src="assets/rexgames3.jpg" alt="RexGames sportsbook home showing Bet Builder combo proposals">
+        <figcaption><b>RexGames — Combo Proposals rail</b>The Bet Builder surfaced directly on the sportsbook home screen, above the fold.</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/rexgames2.jpg" alt="RexGames live betting board">
+        <figcaption><b>RexGames — Live board</b>Live matches grouped by competition, sport-filter tabs above.</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/petruzz1.jpg" alt="Petruzz sportsbook with prediction widget">
+        <figcaption><b>Petruzz — Prediction widget</b>Same fixture (Fenerbahçe v Górnik Zabrze), same odds, different skin.</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/jollybet1.jpg" alt="Jollybet next events board">
+        <figcaption><b>Jollybet — Next Events</b>Purple identity, EN/ES language switch, sportsbook wins ticker.</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/jollybet3.jpg" alt="Jollybet home screen with top events and live now">
+        <figcaption><b>Jollybet — Home, Top Events + Live Now</b>Editorial banner rail leads into the same odds board pattern.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section id="backend">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="section-tag">08 · Backend &amp; user intelligence</div>
+      <h2>How the module understands its users</h2>
+      <p class="section-sub">This section is being finalized with the platform team and will be completed before the provider call.</p>
+    </div>
+    <div class="pending-box">
+      <span class="pending-flag">Pending confirmation</span>
+      <p style="color:var(--text-muted); font-size:14px; margin-bottom:16px;">The following points are being documented and will be added once confirmed internally — placeholder structure only, not final claims:</p>
+      <div class="pending-list">
+        <div class="pending-item"><span class="q">?</span>User segmentation &amp; preference tracking model</div>
+        <div class="pending-item"><span class="q">?</span>Recommendation / suggestion engine for markets shown</div>
+        <div class="pending-item"><span class="q">?</span>Analytics stack in use (in-house vs. Google/third-party)</div>
+        <div class="pending-item"><span class="q">?</span>Social login / social data touchpoints, if any</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="closing" class="closing">
+  <div class="wrap">
+    <div class="section-tag" style="text-align:center;">Next step</div>
+    <h2>Let's walk through the live environment together</h2>
+    <p>Everything shown here is running today. Happy to open a live demo session and go deeper on any section ahead of Monday's call.</p>
+    <div class="cta-row">
+      <a class="btn btn-primary" href="#demo">Revisit the demo</a>
+      <a class="btn btn-ghost" href="#deployments">See deployments</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap foot-row">
+    <div>Sirplay Sudamérica · Sports Module Briefing</div>
+    <div>Prepared for lsport &amp; Zenith · Confidential</div>
+  </div>
+</footer>
+
+<script>
+  const slipItems = document.getElementById('slipItems');
+  const slipEmpty = document.getElementById('slipEmpty');
+  const slipFoot = document.getElementById('slipFoot');
+  const slipCount = document.getElementById('slipCount');
+  const slipTotal = document.getElementById('slipTotal');
+  const selections = new Map();
+
+  function render(){
+    if(selections.size === 0){
+      slipEmpty.style.display = 'flex';
+      slipFoot.style.display = 'none';
+      slipItems.innerHTML = '';
+      slipCount.textContent = '0 selections';
+      return;
+    }
+    slipEmpty.style.display = 'none';
+    slipFoot.style.display = 'block';
+    slipCount.textContent = selections.size + (selections.size === 1 ? ' selection' : ' selections');
+    slipItems.innerHTML = '';
+    let combined = 1;
+    selections.forEach((v) => {
+      combined *= parseFloat(v.odd);
+      const el = document.createElement('div');
+      el.className = 'slip-item';
+      el.innerHTML = `<span>${v.match}<br><span style="color:var(--text-dim)">${v.sel}</span></span><b>${v.odd}</b>`;
+      slipItems.appendChild(el);
+    });
+    const stake = 10;
+    slipTotal.textContent = '$' + (combined * stake).toFixed(2);
+  }
+
+  document.querySelectorAll('.odd-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const match = btn.dataset.match;
+      const key = match; // one selection per match, like a real slip
+      const sel = btn.dataset.sel;
+      const odd = btn.dataset.odd;
+
+      // clear other active buttons for this match
+      document.querySelectorAll(`.odd-btn[data-match="${CSS.escape(match)}"]`).forEach(b => b.classList.remove('active'));
+
+      if(selections.has(key) && selections.get(key).sel === sel){
+        selections.delete(key);
+      } else {
+        selections.set(key, {match, sel, odd});
+        btn.classList.add('active');
+      }
+      render();
+    });
+  });
+</script>
+
+</body>
+</html>
