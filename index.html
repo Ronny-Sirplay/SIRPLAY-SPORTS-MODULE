@@ -93,6 +93,17 @@
   .hero-meta .num{ font-size:26px; font-weight:600; color:var(--text); }
   .hero-meta .lbl{ font-size:12px; color:var(--text-dim); margin-top:4px; }
 
+  .hero-watermark{
+    position:absolute; z-index:0; pointer-events:none;
+    top:150px; right:6px; bottom:0; width:clamp(200px,24vw,380px); overflow:hidden;
+  }
+  .hero-watermark img{
+    width:100%; height:100%; object-fit:contain; object-position:top;
+    opacity:0.16; mix-blend-mode:screen; filter:grayscale(1) brightness(1.35);
+  }
+  @media (max-width:860px){ .hero-watermark{ display:none; } }
+  .hero .wrap{ position:relative; z-index:2; }
+
   /* ---------- Section scaffolding ---------- */
   section{ padding:84px 0; border-top:1px solid var(--border); }
   .section-head{ margin-bottom:44px; max-width:680px; }
@@ -224,6 +235,29 @@
   .gallery figcaption b{ color:var(--text); display:block; font-size:13px; margin-bottom:3px; }
   .gallery .wide{ grid-column:span 2; }
   .gallery .wide img{ height:320px; }
+  .gallery img{ cursor:zoom-in; transition:filter .15s; }
+  .gallery figure{ position:relative; }
+  .gallery figure::after{
+    content:'⤢'; position:absolute; top:12px; right:12px; width:30px; height:30px;
+    background:rgba(10,13,16,0.72); border:1px solid var(--border); border-radius:6px;
+    color:var(--text); font-size:15px; display:flex; align-items:center; justify-content:center;
+    pointer-events:none; opacity:0; transition:opacity .15s;
+  }
+  .gallery figure:hover::after{ opacity:1; }
+  .gallery figure:hover img{ filter:brightness(1.06); }
+
+  .lightbox{
+    position:fixed; inset:0; z-index:200; background:rgba(6,8,10,0.92);
+    display:none; align-items:center; justify-content:center; padding:40px; cursor:zoom-out;
+    backdrop-filter:blur(4px);
+  }
+  .lightbox.open{ display:flex; }
+  .lightbox img{ max-width:92vw; max-height:88vh; object-fit:contain; border-radius:8px; box-shadow:0 20px 60px rgba(0,0,0,0.5); }
+  .lightbox-close{
+    position:fixed; top:24px; right:28px; font-family:var(--mono); font-size:13px; color:var(--text-muted);
+    border:1px solid var(--border); background:var(--surface); padding:8px 14px; border-radius:7px;
+  }
+  .lightbox-caption{ position:fixed; bottom:28px; left:50%; transform:translateX(-50%); font-size:13px; color:var(--text-muted); text-align:center; }
 
   /* ---------- Pending / backend section ---------- */
   .pending-box{
@@ -281,6 +315,7 @@
 </div>
 
 <header class="hero">
+  <div class="hero-watermark"><img src="assets/ball-net.png" alt=""></div>
   <div class="wrap">
     <div class="eyebrow">Prepared for lsport &amp; Zenith · Provider Briefing</div>
     <h1>A sportsbook module built to be <em>offered</em>, not just embedded.</h1>
@@ -572,6 +607,12 @@
   </div>
 </section>
 
+<div class="lightbox" id="lightbox">
+  <span class="lightbox-close">Close ✕</span>
+  <img id="lightboxImg" src="" alt="">
+  <div class="lightbox-caption" id="lightboxCaption"></div>
+</div>
+
 <section id="backend">
   <div class="wrap">
     <div class="section-head">
@@ -662,6 +703,29 @@
       render();
     });
   });
+
+  // Gallery lightbox
+  const lightbox = document.getElementById('lightbox');
+  const lightboxImg = document.getElementById('lightboxImg');
+  const lightboxCaption = document.getElementById('lightboxCaption');
+
+  function openLightbox(src, caption){
+    lightboxImg.src = src;
+    lightboxCaption.textContent = caption || '';
+    lightbox.classList.add('open');
+  }
+  function closeLightbox(){
+    lightbox.classList.remove('open');
+    lightboxImg.src = '';
+  }
+
+  document.querySelectorAll('.gallery figure').forEach(fig => {
+    const img = fig.querySelector('img');
+    const captionText = fig.querySelector('figcaption b') ? fig.querySelector('figcaption b').textContent : img.alt;
+    fig.addEventListener('click', () => openLightbox(img.src, captionText));
+  });
+  lightbox.addEventListener('click', closeLightbox);
+  document.addEventListener('keydown', (e) => { if(e.key === 'Escape') closeLightbox(); });
 </script>
 
 </body>
